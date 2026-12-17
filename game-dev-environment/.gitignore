@@ -1,0 +1,27 @@
+# Local tool distributions and install trees (never vendor binaries by accident)
+/local-tools/
+
+# Godot generated/editor state
+**/.godot/
+**/.import/
+
+# Android SDK and build caches
+/android/sdk/
+/android/ndk/
+/android/.gradle/
+**/.gradle/
+
+# Generated build and export artifacts
+/build/
+**/build/
+*.apk
+*.aab
+
+# Signing material is never a source artifact
+*.keystore
+*.jks
+
+# Blender/editor temporary data
+**/__pycache__/
+**/*.blend1
+**/*.blend2

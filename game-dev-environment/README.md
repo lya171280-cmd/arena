@@ -17,6 +17,12 @@ A source-built **Godot 4.8 Standard** editor from official tag commit `6b1d9928�
 
 Run `game-dev-environment/scripts/test_godot_smoke.sh` to repeat the headless test. Local engine binaries and build caches are ignored by Git.
 
+## Phase 3 status — blocked; do not proceed to Phase 4
+
+A pinned, licensed asset fixture from the accessible `GODOT_UNIVERSAL_TOOLKIT` repository passed a headless Godot 4.8 import/resource test (textured photogrammetry model, 45-bone character, 42-track idle clip, and measured bounds). A Blender Foundation `bpy` 5.0.1 wheel was SHA-256 verified and installed into an isolated venv, but importing it fails because required system libraries are absent. No Blender-to-glTF test has run. The second requested asset repository, `FAB_ASSETS_VAULT`, returned HTTP 403 through the current GitHub integration, so its contents were not inspected. Phase 3 remains blocked until both issues are addressed; see `reports/BLENDER_SETUP_REPORT.md`, `GLTF_ASSET_TEST_RESULTS.md`, and `ASSET_SOURCE_ACCESS_REPORT.md`.
+
+Repeat the available Godot-side asset check with `game-dev-environment/scripts/test_gltf_assets.sh`. This does not substitute for Blender export/import validation.
+
 ## Directory map
 
 - `projects/` — reproducible smoke tests and isolated plugin samples.

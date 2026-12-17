@@ -19,10 +19,17 @@
 - The first GCC build attempts were killed by the cgroup memory limit while compiling Godot's 127 MB generated documentation-translation initializer, even with one job. The same 28,815,166-byte compressed payload was moved to a binary `.incbin` object by the reproducible helper `scripts/prepare_godot_translation_blob.py`; no translation bytes were omitted. The full editor then built successfully with two jobs.
 - Godot headless scene/script/input-API/physics tests pass. The missing display/GPU still prevents pixel-rendering and physical keyboard/touch validation.
 
+## Phase 3 observations (2026-12-17)
+
+- A Blender Foundation `bpy` 5.0.1 CPython 3.11 wheel (374,257,847 bytes; published and downloaded SHA-256 matched) installed into an isolated local venv. Import fails before Blender initializes because `libXrender.so.1`, `libXfixes.so.3`, `libXi.so.6`, `libxkbcommon.so.0`, `libSM.so.6`, `libICE.so.6`, and `libGL.so.1` are missing. No matching apt candidate or cached `.deb` was available, and no system package was installed. See `BLENDER_SETUP_REPORT.md`.
+- A headless Godot 4.8 fixture import passed for selected licensed source assets, but it is not a Blender interchange test. The character's imported Y extent is about 3.76 Godot units; production scale must be reviewed rather than assumed.
+- GitHub returned HTTP 403 for `FAB_ASSETS_VAULT` through both API/git and the Arena integration. Its contents and licensing remain unknown and uninspected.
+- Current free disk was about 14 GB after the selected shallow source checkout and local Blender module installation. Recheck before Android SDK/NDK or other large downloads.
+
 ## Current go/no-go assessment
 
 - **Phase 1:** Go; audit and dedicated workspace preparation completed without package installation.
 - **Phase 2:** Source-built Godot Standard is available and headless tests pass; visual rendering remains an explicit limitation.
-- **Blender full application:** Not yet assessed. Installation and headless execution must be verified before any success claim.
+- **Phase 3:** **Blocked.** No usable Blender runtime or Blender-to-glTF result; second requested asset repository inaccessible. Do not proceed to Phase 4 until both blockers are resolved and Phase 3 is fully reverified and remotely checkpointed.
 - **Plugins/assets:** Select small, license-compatible sources and pin revisions. Avoid downloading an entire asset vault into this limited filesystem.
 - **Android APK:** Plausible only after verified JDK/SDK/export-template setup. Real-device installation is outside the evidence available at audit time.

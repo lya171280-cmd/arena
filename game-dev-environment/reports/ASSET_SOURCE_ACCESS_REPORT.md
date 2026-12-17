@@ -21,6 +21,10 @@ Attempts from this sandbox:
 
 No repository tree, file, asset, or license from `FAB_ASSETS_VAULT` was downloaded or tested. These errors do not establish whether the repository is public or private; the current connection simply did not provide readable access. No credentials were requested or exposed.
 
+### Follow-up access probes
+
+After the initial checkpoint, retried `git ls-remote` (still HTTP 403), requested codeload tarballs for both `main` and `master` (both HTTP 404), and searched GitHub's public repository index for the exact name (no matching repository result). These alternate routes yielded no repository contents and do not establish its visibility/default branch.
+
 ## Required to resume
 
 Make `FAB_ASSETS_VAULT` publicly readable or grant the current Arena GitHub integration read access to it, then inspect the repository's actual asset paths and licenses before selecting anything. Do not assume assets or licenses based on the repository name. Phase 3 remains blocked until this source requirement and the Blender runtime/test requirement are resolved.

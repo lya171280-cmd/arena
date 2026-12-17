@@ -29,6 +29,12 @@ Payload commit `08fd08a3e5bcaf2ca3073e4cfc7bdb5bb80cb3e7` was pushed to `origin/
 
 The local Blender venv and shallow upstream checkout remain under Git-ignored `local-tools/`; no installed tool binaries, Blender wheel, or caches were staged. The asset fixture and reports are versioned.
 
+## Follow-up attempts after the initial blocked checkpoint
+
+- Retried alternate `FAB_ASSETS_VAULT` access routes: `git ls-remote` remained HTTP 403; codeload `main` and `master` archives returned HTTP 404; public repository search found no exact match. No asset contents were obtained, and repository visibility/default branch remain unconfirmed.
+- Checked whether the missing Blender libraries could be built locally. GCC/make are present, but autotools, CMake, Meson/Ninja, and required graphics/X11 development headers are absent. No source-build or further package installation was attempted.
+- Phase 3 remains blocked; Phase 4 has not started.
+
 ## Required before resuming Phase 3
 
 1. Provide an approved package source for the missing OS libraries (at least the SONAMEs above), or another trusted Blender distribution with available dependencies. Re-run the Blender import probe and confirm the glTF import/export operators are actually available.

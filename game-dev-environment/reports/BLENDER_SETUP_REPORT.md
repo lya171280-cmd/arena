@@ -41,6 +41,10 @@ The Debian package `libxrender1` is not installed; no cached `.deb` or apt candi
 
 This PyPI wheel is a Python module, not the interactive Blender desktop application. Because importing `bpy` fails before Blender initializes, no Blender version/runtime result, glTF operator availability, UI, model import, material/texture preservation, skeleton/animation, scale, or Blender export has been verified. Do not treat the package installation alone as a completed Blender setup.
 
+## Follow-up feasibility check
+
+A local source-build fallback was not attempted. System `gcc` and `make` are present, but `autoconf`, `automake`, `aclocal`, `libtoolize`, `cmake`, `meson`, and `ninja` are not on `PATH`, and the checked X11 extension, xkbcommon, and OpenGL development headers are absent. The Godot build venv contains `pkgconf`, but there is no system `pkg-config`/`pkgconf`. Bootstrapping a source toolchain and seven runtime libraries would be a separate, substantial build rather than a preinstalled dependency fix; it remains unverified. No additional packages or system changes were made.
+
 ## Required to resume
 
 Provide an approved way to install the missing Debian runtime libraries (at minimum packages corresponding to `libxrender1`, `libxfixes3`, `libxi6`, `libxkbcommon0`, `libsm6`, `libice6`, and `libgl1`) or another trusted Blender distribution whose runtime dependencies are available. Then rerun the import probe and a real Blender-to-glTF round trip. The actual model/material/texture, skeleton/animation, and scale test remains a hard acceptance item; no Blender test was skipped or claimed as successful.

@@ -1,0 +1,84 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://smoke_test.gd" id="1_script"]
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 1
+background_color = Color(0.08, 0.1, 0.15, 1)
+ambient_light_source = 1
+ambient_light_color = Color(0.8, 0.86, 1, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Material_floor"]
+albedo_color = Color(0.18, 0.23, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Material_ball"]
+albedo_color = Color(0.08, 0.55, 0.95, 1)
+metallic = 0.15
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Material_target"]
+albedo_color = Color(0.95, 0.48, 0.08, 1)
+roughness = 0.45
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(20, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(20, 0.2, 20)
+
+[sub_resource type="SphereShape3D" id="SphereShape_ball"]
+radius = 0.5
+height = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_ball"]
+radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_target"]
+size = Vector3(0.8, 0.8, 0.8)
+
+[node name="SmokeTest" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(5, 4, 8)
+rotation_degrees = Vector3(-18, 28, 0)
+current = true
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -32, 0)
+light_energy = 1.2
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.1, 0)
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("BoxShape_floor")
+
+[node name="FloorVisual" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("BoxMesh_floor")
+material_override = SubResource("Material_floor")
+
+[node name="TestBall" type="RigidBody3D" parent="."]
+position = Vector3(0, 2, 0)
+mass = 1.0
+can_sleep = false
+
+[node name="BallCollision" type="CollisionShape3D" parent="TestBall"]
+shape = SubResource("SphereShape_ball")
+
+[node name="BallVisual" type="MeshInstance3D" parent="TestBall"]
+mesh = SubResource("SphereMesh_ball")
+material_override = SubResource("Material_ball")
+
+[node name="RenderTarget" type="MeshInstance3D" parent="."]
+position = Vector3(1.5, 0.4, -0.5)
+mesh = SubResource("BoxMesh_target")
+material_override = SubResource("Material_target")

@@ -39,4 +39,8 @@ Each phase is independent, evidence-based, and must be committed, pushed to the 
 
 ## Phase 1 result
 
-The machine and tool inventory are documented in `SYSTEM_AUDIT.md`; current resource constraints and their mitigations are in `RESOURCE_LIMITATIONS.md`. No installation or package-manager operation was performed during this phase.
+The machine and tool inventory are documented in `SYSTEM_AUDIT.md`; current resource constraints and their mitigations are in `RESOURCE_LIMITATIONS.md`. No installation or package-manager operation was performed during Phase 1.
+
+## Phase 2 result
+
+The official stable source tag `4.8-stable` was built as a non-Mono LinuxBSD editor after the official release-asset download failed. The local CLI wrapper, a reusable 3D project-settings template, and a real headless smoke project now exist. Scene/GDScript, programmatic InputMap, and 3D physics tests pass. Pixel/GPU rendering and physical input remain unverified because the sandbox has no display/device; this limitation is explicit in `GODOT_TEST_RESULTS.md`. Preserve the local source build and helper script; do not claim it is the official precompiled release binary.

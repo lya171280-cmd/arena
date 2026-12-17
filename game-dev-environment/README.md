@@ -9,11 +9,13 @@ This directory is the dedicated workspace for the six-phase environment setup. I
 - Constraints: [`reports/RESOURCE_LIMITATIONS.md`](reports/RESOURCE_LIMITATIONS.md)
 - Checkpoint: [`reports/PHASE_1_CHECKPOINT.md`](reports/PHASE_1_CHECKPOINT.md)
 
-The baseline is Debian 12 x86_64, headless, two CPUs, a roughly 3.72 GiB cgroup memory limit, no swap, and about 20.7 GB free at audit time. Godot, Blender, Java, Android SDK tools, and Gradle were not installed. No software was installed in Phase 1.
+The baseline is Debian 12 x86_64, headless, two CPUs, a roughly 3.72 GiB cgroup memory limit, no swap, and about 20.7 GB free at audit time. Godot, Blender, Java, Android SDK tools, and Gradle were not installed at that point.
 
 ## Phase 2 status
 
-The latest stable official Godot 4 Standard release was identified as **4.8-stable**, but the binary download is blocked by the sandbox's inability to connect to GitHub's release-asset host. Godot was not installed and no Godot tests ran. See [`reports/GODOT_INSTALLATION_REPORT.md`](reports/GODOT_INSTALLATION_REPORT.md), [`reports/GODOT_CONFIGURATION.md`](reports/GODOT_CONFIGURATION.md), [`reports/GODOT_TEST_RESULTS.md`](reports/GODOT_TEST_RESULTS.md), and [`reports/PHASE_2_CHECKPOINT.md`](reports/PHASE_2_CHECKPOINT.md) for exact evidence and the retest gate.
+A source-built **Godot 4.8 Standard** editor from official tag commit `6b1d9928…` now runs locally. The official precompiled asset remains blocked at GitHub's release-asset host; the source build reports `4.8.stable.custom_build`. Headless editor initialization, the reusable project template, scene/GDScript, programmatic input, and 3D physics passed. Visual/GPU rendering and physical input remain unverified. See the three `GODOT_*.md` reports and [`reports/PHASE_2_CHECKPOINT.md`](reports/PHASE_2_CHECKPOINT.md) for details.
+
+Run `game-dev-environment/scripts/test_godot_smoke.sh` to repeat the headless test. Local engine binaries and build caches are ignored by Git.
 
 ## Directory map
 

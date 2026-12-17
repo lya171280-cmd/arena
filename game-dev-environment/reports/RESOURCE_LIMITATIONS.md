@@ -13,10 +13,16 @@
 | Potential distribution-host restrictions | Network availability for each vendor distribution endpoint has not been tested in Phase 1 | A vendor's direct binary download may be unreachable even when GitHub-hosted source or metadata is reachable. | Test the official download path only when needed. Do not substitute an unofficial binary or claim an installation if a verified official distribution cannot be obtained; record the exact blocker and stop at the phase gate if intervention is required. |
 | Non-root account | UID 1001; `/opt` is not writable; presence of `sudo` was observed but privilege was not tested | System-wide package installation may not be available or appropriate. | Prefer a user-local or portable installation. If system privileges become essential, stop and document the exact prerequisite rather than bypassing controls. |
 
+## Phase 2 observations (2026-12-17)
+
+- The official Godot release-asset host remains unreachable, but the official `4.8-stable` source archive from codeload was available and built successfully as a non-Mono editor.
+- The first GCC build attempts were killed by the cgroup memory limit while compiling Godot's 127 MB generated documentation-translation initializer, even with one job. The same 28,815,166-byte compressed payload was moved to a binary `.incbin` object by the reproducible helper `scripts/prepare_godot_translation_blob.py`; no translation bytes were omitted. The full editor then built successfully with two jobs.
+- Godot headless scene/script/input-API/physics tests pass. The missing display/GPU still prevents pixel-rendering and physical keyboard/touch validation.
+
 ## Current go/no-go assessment
 
 - **Phase 1:** Go; audit and dedicated workspace preparation completed without package installation.
-- **Godot CLI smoke test:** Plausible if a compatible official release is downloadable and enough disk remains; interactive GPU validation is not assured.
+- **Phase 2:** Source-built Godot Standard is available and headless tests pass; visual rendering remains an explicit limitation.
 - **Blender full application:** Not yet assessed. Installation and headless execution must be verified before any success claim.
 - **Plugins/assets:** Select small, license-compatible sources and pin revisions. Avoid downloading an entire asset vault into this limited filesystem.
 - **Android APK:** Plausible only after verified JDK/SDK/export-template setup. Real-device installation is outside the evidence available at audit time.

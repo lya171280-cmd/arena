@@ -1,27 +1,46 @@
 # Godot test results — Phase 2
 
-**Overall result: BLOCKED / NOT RUN.** The official Godot binary could not be downloaded. No Godot executable or runnable smoke-test project exists in this checkpoint. No engine behavior is reported as successful.
+**Overall result: source-built Godot 4.8 Standard editor launched and passed the headless smoke tests. Visual/GPU rendering and physical input remain unverified because the sandbox is headless.** No claim is made that the official precompiled release binary was downloaded.
 
-| Test | Result | Evidence / reason |
+| Test | Result | Actual evidence |
 |---|---|---|
-| Identify latest stable Godot 4 release | PASS (metadata only) | Official GitHub Releases API reported `4.8-stable`, published 2026-12-10, `prerelease: false`. |
-| Select Standard, non-.NET asset | PASS (selection only) | Asset identified as `Godot_v4.8-stable_linux.x86_64.zip`, not the separate `_mono_` build. |
-| Verify downloaded binary digest | NOT RUN | No binary bytes were received; the API's published SHA-256 metadata is recorded in `GODOT_INSTALLATION_REPORT.md` but could not be compared with a file. |
-| Install / run `godot --version` | BLOCKED | Official release-asset TLS connection failed after retries (`curl` error 35). |
-| Create/import/run a real Godot project | NOT RUN | No engine was installed; creating project files without an executable would not satisfy this test. |
-| Scene creation and GDScript execution | NOT RUN | No engine runtime. |
-| Rendering | NOT RUN | No engine runtime; Phase 1 also found no display or visible GPU path. |
-| Input handling | NOT RUN | No engine runtime or active test window. |
-| 3D physics | NOT RUN | No engine runtime. |
+| Latest stable version selection | PASS (metadata) | Official GitHub Releases API reported `4.8-stable`, published 2026-12-10, not a prerelease. |
+| Standard vs. .NET selection | PASS | The `linuxbsd target=editor` build did not build Mono objects; `--version` reports `4.8.stable.custom_build`. |
+| Official prebuilt release download | BLOCKED | GitHub release redirects to `release-assets.githubusercontent.com`; TLS failed with curl error 35 on retry. |
+| Official source tag and archive | PASS | codeload archive pinned to tag commit `6b1d9928daae3867beddb1110a99468b4b09cf34`; archive SHA-256 recorded in `GODOT_INSTALLATION_REPORT.md`. |
+| Source editor build | PASS | SCons completed the LinuxBSD x86_64 editor build in 29:06.40 with two jobs after the documented generated-translation blob adjustment. |
+| Engine launch/version | PASS | `scripts/godot.sh --version` returned `4.8.stable.custom_build`. |
+| Dynamic dependency check | PASS | `ldd` reported no `not found` shared dependencies. |
+| Headless editor project scan/import | PASS | `--headless --editor --path projects/godot_smoke_test --quit` exited 0 and completed filesystem scan/editor initialization. |
+| Project-settings template parse | PASS | A copy of `mobile_3d_project.template.godot` opened with the headless editor and exited 0. |
+| Real project scene and GDScript | PASS | `test_godot_smoke.sh` launched `main.tscn`; script ran and returned exit 0. |
+| 3D scene/render resources | PASS (load only) | Test found the MeshInstance3D/BoxMesh and active Camera3D in the loaded scene. The scene also contains material, environment, and light resources. |
+| Input | PASS (programmatic API only) | `Input.action_press` activated the InputMap action and `Input.action_release` cleared it. Direct synthetic key-event parsing did not pass in the headless test, so physical keyboard/touch input is not claimed. |
+| 3D physics | PASS | After 120 physics frames, gravity moved the RigidBody3D downward and the body settled within the floor bounds. |
+| Pixel/GPU rendering | NOT VERIFIED | No display session, `/dev/dri`, or visible GPU was available. Headless scene/resource tests are not a rendered-frame test. |
+| GUI editor interaction / device input | NOT RUN | The editor was launched headlessly; there is no attached display or Android device. |
 
-## Exact download blocker
+## Reproduction
 
-The GitHub API and release metadata were reachable. The official release download redirected to `release-assets.githubusercontent.com`; the HTTPS connection failed with `SSL_ERROR_SYSCALL`. An API asset request also returned HTTP 302 to that host. The download was retried twice; no partial binary was retained. This is a network delivery limitation, not a Godot compatibility or hardware test result.
+```sh
+game-dev-environment/scripts/godot.sh --version
+game-dev-environment/scripts/test_godot_smoke.sh
+```
 
-## Retest steps after access is restored
+The passing smoke output includes:
 
-1. Download the exact official Standard asset and verify SHA-256 `df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893` against the bytes.
-2. Extract and run the editor and CLI; record `--version` output.
-3. Create and run a real 3D project with a scene, GDScript assertions, input handling, and a physics interaction.
-4. Capture a rendering test result separately from headless scene/script/physics results, noting the sandbox's missing display/GPU path.
-5. Update these reports only with actual observed results, then create a new Phase 2 checkpoint.
+```text
+PASS: scene contains the 3D render target
+PASS: mesh resource is attached to the render target
+PASS: active 3D camera is configured
+PASS: programmatic input press reaches the InputMap action
+PASS: programmatic input release clears the InputMap state
+PASS: scene contains the 3D physics body
+PASS: gravity advances the rigid body
+PASS: rigid body collides with the static floor
+GODOT_SMOKE_PASS: scene, mesh/camera resources, input map, and 3D physics
+```
+
+## Known build/test limitations
+
+The release-asset host remains inaccessible; the validated engine is a local source build from the exact official stable tag. GCC initially hit the 3.72 GiB cgroup limit on the generated documentation translation initializer. The recorded helper script embeds the same compressed bytes as an assembly blob; after that adjustment the complete build succeeded. Headless/GPU visual validation and physical input require an interactive display/device and remain outside the evidence available here.

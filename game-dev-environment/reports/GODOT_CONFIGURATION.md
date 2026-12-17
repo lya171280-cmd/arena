@@ -1,22 +1,38 @@
 # Godot configuration — Phase 2
 
-**Status: NOT APPLIED.** Godot could not be downloaded, so there is no editor installation, command-line wrapper, test project, or engine-validated project configuration in this checkpoint.
+**Status: applied and headless-validated, with display/device limits.** A source-built Godot 4.8 Standard editor is available through the workspace CLI wrapper. No global PATH or system configuration was changed.
 
-## Intended configuration after the official binary is available
+## CLI access
 
-- Use the latest stable **Godot 4 Standard** build for Linux x86_64; do not use the Mono/.NET asset.
-- Keep the engine distribution under the ignored, user-local path `game-dev-environment/local-tools/godot/`; avoid a system-wide symlink or modifying shell startup files.
-- Add a repository-local launcher only after checking the extracted binary's `--version` and editor/command-line behavior. The launcher should resolve paths relative to this workspace and fail clearly if the engine is missing.
-- Keep runnable smoke tests in `game-dev-environment/projects/`, shared, engine-validated settings in `game-dev-environment/configs/godot/`, and generated `.godot/` state out of Git.
-- Choose renderer, mobile orientation, input actions, physics settings, and export defaults in a real Godot project and validate them on the engine version in use. Do not copy untested settings into a template or imply they were applied here.
+Run from the repository root:
 
-## Current state
+```sh
+game-dev-environment/scripts/godot.sh --version
+game-dev-environment/scripts/test_godot_smoke.sh
+```
 
-- `godot` and `godot4` are not present on `PATH`.
-- `GODOT4_BIN` was unset in the Phase 1 audit and remains unset.
-- `configs/godot/` contains only its workspace marker; no unvalidated `project.godot` or editor configuration has been added.
-- No real test project was created because there was no Godot executable with which to import, run, and validate it.
+`scripts/godot.sh` resolves the local source-built editor at `local-tools/godot/source/bin/godot.linuxbsd.editor.x86_64`. To override it, set `GODOT4_BIN` to an executable Godot 4 path. The wrapper exits with a clear error if no executable is present.
 
-## Configuration gate
+## Reusable project defaults
 
-When the official release is reachable, verify the downloaded SHA-256 against the release API digest, extract it locally, run `--version`, launch its editor/headless modes, then create a small 3D mobile-oriented project and record the exact tested settings. Until then, this document is a record of deferred work, not a claim of configuration success.
+`configs/godot/mobile_3d_project.template.godot` is a tested Godot 4.8 project-settings template. It sets:
+
+- Godot project config version 5 and a 4.8 / GL Compatibility feature marker.
+- A 1280 × 720 landscape-friendly viewport baseline.
+- Compatibility rendering for broad mobile GPU coverage.
+- 3D gravity of 9.8 m/s² and a neutral clear color.
+
+The saved smoke project uses the same renderer and physics settings. Its text scene contains a 3D camera, directional light, environment, meshes/materials, a static floor, and a rigid body. The template was opened by the actual editor in headless mode and parsed successfully.
+
+## Test project and commands
+
+- Project: `projects/godot_smoke_test/`
+- Scene: `main.tscn`
+- Script: `smoke_test.gd`
+- Repeatable import/run helper: `scripts/test_godot_smoke.sh`
+
+The helper first opens the project in headless editor mode to scan/import it, then launches the real main scene headlessly. It checks the scene's 3D mesh/camera resources, programmatic InputMap press/release, gravity, and floor collision. The runtime returns exit code 0 when all assertions pass.
+
+## Boundaries
+
+This is a source-built `4.8.stable.custom_build`, not the official precompiled release binary; the upstream release-asset CDN remains unreachable. No visible Godot editor window, frame capture, GPU renderer output, physical keyboard/touch input, or Android device behavior was verified. In headless mode, scene/render-resource loading is validated, but pixel rendering is not. The source build omits AccessKit and Wayland support due unavailable dependencies; X11, Vulkan, and GLES3 support were compiled but not exercised.

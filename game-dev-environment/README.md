@@ -13,7 +13,7 @@ The baseline is Debian 12 x86_64, headless, two CPUs, a roughly 3.72 GiB cgroup 
 
 ## Phase 2 status
 
-The latest stable official Godot 4 Standard release was identified as **4.8-stable**, but the binary download is blocked by the sandbox's inability to connect to GitHub's release-asset host. Godot was not installed and no Godot tests ran. See [`reports/GODOT_INSTALLATION_REPORT.md`](reports/GODOT_INSTALLATION_REPORT.md), [`reports/GODOT_CONFIGURATION.md`](reports/GODOT_CONFIGURATION.md), and [`reports/GODOT_TEST_RESULTS.md`](reports/GODOT_TEST_RESULTS.md) for exact evidence and the retest gate.
+The latest stable official Godot 4 Standard release was identified as **4.8-stable**, but the binary download is blocked by the sandbox's inability to connect to GitHub's release-asset host. Godot was not installed and no Godot tests ran. See [`reports/GODOT_INSTALLATION_REPORT.md`](reports/GODOT_INSTALLATION_REPORT.md), [`reports/GODOT_CONFIGURATION.md`](reports/GODOT_CONFIGURATION.md), [`reports/GODOT_TEST_RESULTS.md`](reports/GODOT_TEST_RESULTS.md), and [`reports/PHASE_2_CHECKPOINT.md`](reports/PHASE_2_CHECKPOINT.md) for exact evidence and the retest gate.
 
 ## Directory map
 

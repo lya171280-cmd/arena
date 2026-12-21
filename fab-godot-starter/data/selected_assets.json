@@ -1,0 +1,39 @@
+{
+  "source_repo": "https://github.com/lya171280-cmd/FAB_ASSETS_VAULT",
+  "manifest_repo_paths": [
+    "MANIFEST/godot_ranked.json",
+    "MANIFEST/inventory.jsonl",
+    "MANIFEST/tiers.json"
+  ],
+  "selected": [
+    {
+      "name": "Warrior",
+      "repo_path": "FAB_FREE_local/characters/Warrior__fbx.fbx",
+      "local_path": "assets/fab/warrior.fbx",
+      "format": "FBX",
+      "bytes": 1392192,
+      "use": "Default character model in the starter scene"
+    },
+    {
+      "name": "Rogue Character Model",
+      "repo_path": "FAB_FREE_local/characters/Rogue_Character_Model__fbx.fbx",
+      "local_path": "assets/fab/rogue.fbx",
+      "format": "FBX",
+      "bytes": 4357600,
+      "use": "Second switchable character model"
+    },
+    {
+      "name": "Viking Battle Axe",
+      "repo_path": "FAB_FREE_local/weapons/Viking_Battle_Axe__converted-files.glb",
+      "local_path": "assets/fab/viking_axe.glb",
+      "format": "GLB",
+      "bytes": 7542328,
+      "use": "Weapon/prop model; good test for glTF import on Android"
+    }
+  ],
+  "notes": [
+    "These are real downloaded assets from the FAB vault, not AI-generated placeholders.",
+    "Check each asset license before redistribution. The vault description says personal use / not for redistribution.",
+    "Many vault files are split ZIP parts (.001, .002, ...). This starter intentionally uses direct FBX/GLB files so Godot can import them without reassembly."
+  ]
+}

@@ -1,0 +1,126 @@
+name: Blood Rush APK
+
+on:
+  push:
+    branches:
+      - main
+      - "arena/**"
+    paths:
+      - "blood-rush/**"
+      - ".github/workflows/blood-rush-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: "4.8-stable"
+
+jobs:
+  build-blood-rush-apk:
+    name: Build BLOOD RUSH APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure repo visibility is private before publishing artifacts
+        id: visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vis=$(gh api "repos/${{ github.repository }}" --jq .visibility)
+          echo "visibility=$vis" >> "$GITHUB_OUTPUT"
+          echo "Repo visibility: $vis"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Godot editor and export templates
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: godot-bin
+          key: godot-${{ env.GODOT_VERSION }}-export-templates-v1
+
+      - name: Download Godot editor and export templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p godot-bin
+          curl -fLo godot-bin/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fLo godot-bin/templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q godot-bin/godot.zip -d godot-bin
+          mv godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 godot-bin/godot
+          chmod +x godot-bin/godot
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}
+          unzip -q godot-bin/templates.tpz -d godot-bin/templates
+          cp -r godot-bin/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
+
+      - name: Lint GDScript (gdlint)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet gdtoolkit==4.*
+          gdlint blood-rush/scripts || exit 1
+
+      - name: Generate Android debug keystore
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Configure Godot editor settings
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.config/godot
+          printf '%s\n' \
+            '[editor_settings]' \
+            '' \
+            '[export]' \
+            'android_sdk_path="'$ANDROID_HOME'"' \
+            > ~/.config/godot/editor_settings-4.tres
+
+      - name: Import project
+        run: |
+          set -euo pipefail
+          cd blood-rush
+          ../godot-bin/godot --headless --import .
+
+      - name: Export Android APK
+        run: |
+          set -euo pipefail
+          cd blood-rush
+          ../godot-bin/godot --headless --path . \
+            --export-debug "Android APK" ../blood-rush.apk
+          ls -lh ../blood-rush.apk
+
+      - name: Upload APK artifact (private repo only)
+        if: steps.visibility.outputs.visibility == 'private'
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-rush-apk
+          path: blood-rush.apk
+
+      - name: Publish draft release (owner-only access)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view blood-rush-apk-latest >/dev/null 2>&1; then
+            gh release upload blood-rush-apk-latest blood-rush.apk --clobber
+          else
+            gh release create blood-rush-apk-latest blood-rush.apk \
+              --title "BLOOD RUSH APK (latest)" \
+              --notes "Automated build of BLOOD RUSH Android APK." --draft
+          fi
+          echo "Release visibility follows repository visibility."

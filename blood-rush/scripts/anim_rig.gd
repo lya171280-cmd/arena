@@ -1,0 +1,289 @@
+# Model loading, real-animation playback (when the model ships clips),
+# procedural combat posing fallback, and weapon attachment.
+class_name BRAnimRig
+extends Node3D
+
+const BONE_CANDIDATES := {
+	"hand_r": ["Prop_R", "Hand_R", "hand_r", "RightHand", "mixamorig:RightHand",
+		"lowerarm_r", "LowerArm_R"],
+	"hand_l": ["Prop_L", "Hand_L", "hand_l", "LeftHand", "mixamorig:LeftHand"],
+	"head": ["Head", "head", "mixamorig:Head"],
+	"spine": ["Spine", "spine", "Chest", "chest", "mixamorig:Spine"],
+}
+
+# Semantic action -> preferred clip names on animated models.
+const CLIP_MAP := {
+	"idle": ["Idle", "Crouch_Idle"],
+	"walk": ["Walk", "Walk_RM"],
+	"run": ["Run", "Run_RM"],
+	"punch": ["Attack_1"],
+	"punch2": ["Attack_2"],
+	"kick": ["Attack_3"],
+	"heavy": ["Attack_2"],
+	"special": ["Attack_3"],
+	"block": ["Block"],
+	"dodge": ["Jump_Start"],
+	"hit": ["Hit_Front"],
+	"hit_back": ["Hit_Back"],
+	"ko": ["Death", "Death_Crumble"],
+	"win": ["Victory"],
+	"taunt": ["Taunt"],
+}
+
+var model_root: Node3D
+var skeleton: Skeleton3D
+var anim_player: AnimationPlayer
+var has_clips := false
+var weapon_mount: BoneAttachment3D
+var current_weapon: Node3D
+var _proc := {"name": "idle", "t": 0.0, "dur": 0.0}
+var _sway := 0.0
+
+
+func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
+	var packed: PackedScene = load(model_path)
+	if packed == null:
+		push_warning("Model missing: " + model_path)
+		return
+	model_root = packed.instantiate() as Node3D
+	if model_root == null:
+		return
+	add_child(model_root)
+	model_root.scale = Vector3.ONE * model_scale
+	skeleton = _find_skeleton(model_root)
+	anim_player = _find_anim_player(model_root)
+	if anim_player != null:
+		var names := anim_player.get_animation_list()
+		has_clips = names.size() > 0
+		if has_clips:
+			var idle := _pick_clip("idle")
+			if idle != "":
+				anim_player.play(idle)
+				anim_player.speed_scale = 1.0
+	if tint != Color.WHITE:
+		_apply_tint(model_root, tint)
+	# Gun-flip IK bones on UE rigs can fight posed animation; keep defaults.
+	if skeleton != null:
+		weapon_mount = BoneAttachment3D.new()
+		weapon_mount.name = "WeaponMount"
+		var bone := find_bone(["Prop_R", "Hand_R", "hand_r", "RightHand"])
+		if bone != "":
+			weapon_mount.bone_name = bone
+			skeleton.add_child(weapon_mount)
+
+
+func find_bone(candidates: Array) -> String:
+	if skeleton == null:
+		return ""
+	for c in candidates:
+		for pat: String in BONE_CANDIDATES.get(c, [c]):
+			var idx := skeleton.find_bone(pat)
+			if idx >= 0:
+				return skeleton.get_bone_name(idx)
+	# last resort: case-insensitive contains match over all bones
+	var lowered: Array = []
+	for pat in candidates:
+		lowered.append(String(pat).to_lower())
+	for i in skeleton.get_bone_count():
+		var bn := skeleton.get_bone_name(i).to_lower()
+		for pat in lowered:
+			if pat.length() >= 4 and bn.contains(pat):
+				return skeleton.get_bone_name(i)
+	return ""
+
+
+func attach_weapon(weapon_path: String, weapon_scale := 1.0) -> void:
+	if weapon_mount == null:
+		return
+	if current_weapon != null:
+		current_weapon.queue_free()
+		current_weapon = null
+	if weapon_path == "":
+		return
+	var packed: PackedScene = load(weapon_path)
+	if packed == null:
+		return
+	current_weapon = packed.instantiate() as Node3D
+	if current_weapon == null:
+		return
+	weapon_mount.add_child(current_weapon)
+	current_weapon.scale = Vector3.ONE * weapon_scale
+	current_weapon.rotation_degrees = Vector3(-80, 0, 90)
+
+
+# Play a semantic action. Uses real clips when available, else procedural.
+func play(action: String, speed := 1.0) -> void:
+	if has_clips:
+		var clip := _pick_clip(action)
+		if clip != "":
+			var at := anim_player.get_animation(clip)
+			if at != null:
+				anim_player.speed_scale = speed
+				if anim_player.current_animation != clip:
+					anim_player.play(clip, 0.12)
+				return
+	_start_proc(action)
+
+
+func _pick_clip(action: String) -> String:
+	if anim_player == null:
+		return ""
+	var names := anim_player.get_animation_list()
+	for wanted in CLIP_MAP.get(action, []):
+		for n in names:
+			if n == wanted or n.ends_with("/" + wanted):
+				return n
+	for wanted in CLIP_MAP.get(action, []):
+		for n in names:
+			if n.contains(wanted):
+				return n
+	return ""
+
+
+func _start_proc(action: String) -> void:
+	var dur := 0.3
+	match action:
+		"idle":
+			dur = 2.0
+		"walk", "run":
+			dur = 0.6
+		"punch", "punch2":
+			dur = 0.28
+		"kick":
+			dur = 0.42
+		"heavy":
+			dur = 0.55
+		"special":
+			dur = 0.8
+		"block":
+			dur = 0.5
+		"dodge":
+			dur = 0.45
+		"hit":
+			dur = 0.3
+		"ko":
+			dur = 1.1
+		"win":
+			dur = 1.6
+		_:
+			dur = 0.35
+	_proc = {"name": action, "t": 0.0, "dur": dur}
+
+
+func _process(delta: float) -> void:
+	if model_root == null or has_clips:
+		return
+	_sway += delta
+	var t: float = _proc["t"] + delta
+	_proc["t"] = t
+	var dur: float = maxf(_proc["dur"], 0.01)
+	var k: float = clampf(t / dur, 0.0, 1.0)
+	var name: String = _proc["name"]
+	var off := Vector3.ZERO
+	var rot := Vector3.ZERO
+	match name:
+		"idle":
+			off.y = sin(_sway * 2.2) * 0.03
+			rot.y = sin(_sway * 1.1) * 3.0
+		"walk", "run":
+			var f := 9.0 if name == "run" else 5.5
+			off.y = absf(sin(_sway * f)) * 0.05
+			rot.y = sin(_sway * f) * 5.0
+			rot.x = -6.0 if name == "run" else -2.0
+		"punch", "punch2":
+			var e := _impulse(k)
+			off.z = -e * 0.32
+			rot.y = e * (28.0 if name == "punch" else -28.0)
+			rot.x = -e * 8.0
+		"kick":
+			var e := _impulse(k)
+			off.z = -e * 0.42
+			rot.y = e * 55.0
+			rot.x = -e * 14.0
+		"heavy":
+			var e := _impulse(k)
+			off.z = -e * 0.5
+			rot.x = -e * 30.0 + e * e * 12.0
+		"special":
+			var e := sin(k * PI)
+			rot.y = e * 360.0
+			off.y = e * 0.25
+			off.z = -e * 0.4
+		"block":
+			rot.x = -10.0 * sin(k * PI)
+			off.z = 0.08 * sin(k * PI)
+		"dodge":
+			var e := sin(k * PI)
+			off.y = e * 0.35
+			rot.x = e * -160.0
+		"hit":
+			var e := _impulse(k)
+			off.z = e * 0.22
+			rot.x = e * 18.0
+			rot.y = e * 12.0
+		"ko":
+			var e := smoothstep(0.0, 1.0, k)
+			rot.x = e * -88.0
+			off.y = e * -0.25
+			off.z = e * 0.4
+		"win":
+			rot.y = sin(k * PI * 3.0) * 12.0
+			off.y = absf(sin(k * PI * 2.0)) * 0.18
+		_:
+			off = Vector3.ZERO
+	model_root.position = off
+	model_root.rotation_degrees = rot
+
+
+func _impulse(k: float) -> float:
+	return sin(clampf(k, 0.0, 1.0) * PI) * (1.0 - k * 0.3)
+
+
+func set_aggro_pose(amount: float) -> void:
+	# Additive spine lean toward the fight (works for both clip and proc rigs).
+	if skeleton == null:
+		return
+	var idx := skeleton.find_bone("Spine")
+	if idx < 0:
+		idx = skeleton.find_bone("Chest")
+	if idx < 0:
+		return
+	var q := Quaternion(Vector3.RIGHT, deg_to_rad(-6.0 * amount))
+	skeleton.set_bone_pose_rotation(idx, q)
+
+
+func _find_skeleton(n: Node) -> Skeleton3D:
+	if n is Skeleton3D:
+		return n
+	for c in n.get_children():
+		var r := _find_skeleton(c)
+		if r != null:
+			return r
+	return null
+
+
+func _find_anim_player(n: Node) -> AnimationPlayer:
+	if n is AnimationPlayer:
+		return n
+	for c in n.get_children():
+		var r := _find_anim_player(c)
+		if r != null:
+			return r
+	return null
+
+
+func _apply_tint(n: Node, tint: Color) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		for s in mi.get_surface_override_material_count():
+			var mat := mi.get_active_material(s)
+			if mat is StandardMaterial3D:
+				var dup := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				dup.albedo_color = dup.albedo_color * tint
+				mi.set_surface_override_material(s, dup)
+			elif mat is BaseMaterial3D:
+				var dup2 := mat.duplicate() as BaseMaterial3D
+				dup2.albedo_color = dup2.albedo_color * tint
+				mi.set_surface_override_material(s, dup2)
+	for c in n.get_children():
+		_apply_tint(c, tint)

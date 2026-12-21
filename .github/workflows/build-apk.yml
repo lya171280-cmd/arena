@@ -65,20 +65,27 @@ jobs:
           ls -lh build
 
       - name: Upload APK artifact
+        if: ${{ github.event.repository.private }}
         uses: actions/upload-artifact@v4
         with:
           name: fab-vault-starter-apk
           path: fab-godot-starter/build/*.apk
 
-      - name: Publish GitHub release
+      - name: Publish GitHub release (draft while repo is public)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IS_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
           if gh release view apk-latest >/dev/null 2>&1; then
             gh release upload apk-latest fab-godot-starter/build/*.apk --clobber
-          else
+          elif [ "$IS_PRIVATE" = "true" ]; then
             gh release create apk-latest fab-godot-starter/build/*.apk \
               --title "FAB Vault Godot Starter - APK" \
-              --notes "Auto-built debug-signed APK (Godot 4.8, real FAB vault assets). For personal testing; enable install from unknown sources on your device."
+              --notes "Auto-built debug-signed APK (Godot 4.8, real FAB vault assets). Personal use only."
+          else
+            gh release create apk-latest fab-godot-starter/build/*.apk \
+              --draft \
+              --title "FAB Vault Godot Starter - APK" \
+              --notes "Draft: kept hidden while the repo is public. Personal use only."
           fi

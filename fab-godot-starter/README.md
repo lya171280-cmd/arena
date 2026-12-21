@@ -15,6 +15,20 @@ It opens a 3D showcase scene with:
 
 ## Quick start
 
+### Option A: Cloud build (no local setup) — recommended
+
+Just push this project to GitHub. The workflow `.github/workflows/build-apk.yml`
+builds the APK automatically on GitHub's runners (they have JDK + Android SDK)
+and publishes it as a GitHub Release named `apk-latest`:
+
+1. Push the branch (or trigger the workflow from the Actions tab).
+2. Wait ~5 minutes for the run to finish.
+3. Download `fab-vault-starter.apk` from
+   `https://github.com/<owner>/<repo>/releases/tag/apk-latest`
+4. Install it on your Android device (enable "install from unknown sources").
+
+### Option B: Local build
+
 1. Install Godot 4.8 and export templates:
 
    ```bash
@@ -40,6 +54,10 @@ It opens a 3D showcase scene with:
    ```
 
    Output: `fab-godot-starter/build/fab-vault-starter.apk`
+
+The APK is debug-signed with a generated keystore, so it installs directly on
+any Android device for personal testing. For store release later, configure a
+real release keystore in the export preset.
 
 ## Android export requirements
 

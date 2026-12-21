@@ -70,7 +70,15 @@ func setup(cfg: Dictionary, player: bool) -> void:
 	add_child(rig)
 	rig.build(cfg.get("model", ""), cfg.get("tint", Color.WHITE), cfg.get("scale", 1.0))
 	if weapon_path != "":
-		rig.attach_weapon(weapon_path, 0.045 if weapon_path.ends_with(".fbx") else 1.0)
+		var wlen := 1.3
+		match String(cfg.get("weapon", "")):
+			"knife":
+				wlen = 0.55
+			"axe":
+				wlen = 1.05
+			"longsword":
+				wlen = 1.35
+		rig.attach_weapon(weapon_path, wlen)
 		weapon_bonus = 1.35 if cfg.get("weapon", "") != "" else 1.0
 	var col := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()

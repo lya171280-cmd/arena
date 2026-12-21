@@ -46,11 +46,16 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 	if packed == null:
 		push_warning("Model missing: " + model_path)
 		return
-	model_root = packed.instantiate() as Node3D
-	if model_root == null:
-		return
+	# ANIMATED WRAPPER: we animate THIS node only. The imported model keeps
+	# its own transform (FBX unit/axis corrections live in the root node and
+	# must never be overwritten — doing so breaks scale and orientation).
+	model_root = Node3D.new()
+	model_root.name = "AnimWrapper"
 	add_child(model_root)
-	model_root.scale = Vector3.ONE * model_scale
+	var inner := packed.instantiate() as Node3D
+	if inner == null:
+		return
+	model_root.add_child(inner)
 	skeleton = _find_skeleton(model_root)
 	anim_player = _find_anim_player(model_root)
 	if anim_player != null:
@@ -61,6 +66,13 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 			if idle != "":
 				anim_player.play(idle)
 				anim_player.speed_scale = 1.0
+			else:
+				has_clips = false  # clips exist but unusable -> procedural
+	# Auto-fit: normalize measured height to ~1.85 units * scale factor.
+	var aabb := _mesh_aabb(inner, Transform3D.IDENTITY)
+	if aabb.size.y > 0.001:
+		var factor := (1.85 * model_scale) / aabb.size.y
+		inner.scale = inner.scale * factor
 	if tint != Color.WHITE:
 		_apply_tint(model_root, tint)
 	_apply_overlay(tint)
@@ -72,6 +84,26 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 		if bone != "":
 			weapon_mount.bone_name = bone
 			skeleton.add_child(weapon_mount)
+
+
+func _mesh_aabb(node: Node, parent_xf: Transform3D) -> AABB:
+	var xf := parent_xf
+	if node is Node3D:
+		xf = parent_xf * (node as Node3D).transform
+	var aabb := AABB()
+	var has := false
+	if node is MeshInstance3D:
+		aabb = xf * (node as MeshInstance3D).get_aabb()
+		has = true
+	for c in node.get_children():
+		var sub := _mesh_aabb(c, xf)
+		if sub.size.length() > 0.0001:
+			if has:
+				aabb = aabb.merge(sub)
+			else:
+				aabb = sub
+				has = true
+	return aabb
 
 
 func _apply_overlay(tint: Color) -> void:
@@ -157,7 +189,7 @@ func find_bone(candidates: Array) -> String:
 	return ""
 
 
-func attach_weapon(weapon_path: String, weapon_scale := 1.0) -> void:
+func attach_weapon(weapon_path: String, target_length := 1.1) -> void:
 	if weapon_mount == null:
 		return
 	if current_weapon != null:
@@ -172,7 +204,11 @@ func attach_weapon(weapon_path: String, weapon_scale := 1.0) -> void:
 	if current_weapon == null:
 		return
 	weapon_mount.add_child(current_weapon)
-	current_weapon.scale = Vector3.ONE * weapon_scale
+	# Auto-fit weapon by measured size (units vary between packs).
+	var aabb := _mesh_aabb(current_weapon, Transform3D.IDENTITY)
+	var max_dim := maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z))
+	if max_dim > 0.001:
+		current_weapon.scale = current_weapon.scale * (target_length / max_dim)
 	current_weapon.rotation_degrees = Vector3(-80, 0, 90)
 	_polish_weapon()
 
@@ -249,52 +285,53 @@ func _process(delta: float) -> void:
 	var rot := Vector3.ZERO
 	match name:
 		"idle":
-			off.y = sin(_sway * 2.2) * 0.03
-			rot.y = sin(_sway * 1.1) * 3.0
+			off.y = sin(_sway * 2.2) * 0.045
+			rot.y = sin(_sway * 1.1) * 5.0
+			rot.x = sin(_sway * 1.7) * 2.0
 		"walk", "run":
 			var f := 9.0 if name == "run" else 5.5
-			off.y = absf(sin(_sway * f)) * 0.05
-			rot.y = sin(_sway * f) * 5.0
-			rot.x = -6.0 if name == "run" else -2.0
+			off.y = absf(sin(_sway * f)) * 0.08
+			rot.y = sin(_sway * f) * 8.0
+			rot.x = -8.0 if name == "run" else -3.0
 		"punch", "punch2":
 			var e := _impulse(k)
-			off.z = -e * 0.32
-			rot.y = e * (28.0 if name == "punch" else -28.0)
-			rot.x = -e * 8.0
+			off.z = -e * 0.55
+			rot.y = e * (42.0 if name == "punch" else -42.0)
+			rot.x = -e * 12.0
 		"kick":
 			var e := _impulse(k)
-			off.z = -e * 0.42
-			rot.y = e * 55.0
-			rot.x = -e * 14.0
+			off.z = -e * 0.6
+			rot.y = e * 80.0
+			rot.x = -e * 20.0
 		"heavy":
 			var e := _impulse(k)
-			off.z = -e * 0.5
-			rot.x = -e * 30.0 + e * e * 12.0
+			off.z = -e * 0.7
+			rot.x = -e * 38.0 + e * e * 16.0
 		"special":
 			var e := sin(k * PI)
 			rot.y = e * 360.0
-			off.y = e * 0.25
-			off.z = -e * 0.4
+			off.y = e * 0.35
+			off.z = -e * 0.55
 		"block":
-			rot.x = -10.0 * sin(k * PI)
-			off.z = 0.08 * sin(k * PI)
+			rot.x = -14.0 * sin(k * PI)
+			off.z = 0.12 * sin(k * PI)
 		"dodge":
 			var e := sin(k * PI)
-			off.y = e * 0.35
-			rot.x = e * -160.0
+			off.y = e * 0.5
+			rot.x = e * -200.0
 		"hit":
 			var e := _impulse(k)
-			off.z = e * 0.22
-			rot.x = e * 18.0
-			rot.y = e * 12.0
+			off.z = e * 0.35
+			rot.x = e * 24.0
+			rot.y = e * 18.0
 		"ko":
 			var e := smoothstep(0.0, 1.0, k)
 			rot.x = e * -88.0
 			off.y = e * -0.25
 			off.z = e * 0.4
 		"win":
-			rot.y = sin(k * PI * 3.0) * 12.0
-			off.y = absf(sin(k * PI * 2.0)) * 0.18
+			rot.y = sin(k * PI * 3.0) * 18.0
+			off.y = absf(sin(k * PI * 2.0)) * 0.26
 		_:
 			off = Vector3.ZERO
 	model_root.position = off

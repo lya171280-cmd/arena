@@ -262,7 +262,8 @@ func _start_match() -> void:
 	wins = 0
 	round_time = BRConfig.MAX_ROUND_TIME
 	match_over = false
-	_cinematic = ""
+	_cinematic = "intro"
+	_cinematic_t = 0.0
 	_low_health = false
 	post_fx.letterbox(false, 0.01)
 	post_fx.set_grading(0.42, 0.045, 0.0)
@@ -495,6 +496,8 @@ func _physics_process(delta: float) -> void:
 func _update_camera(delta: float) -> void:
 	if player == null or enemy == null:
 		return
+	if cam != null and not cam.current:
+		cam.current = true
 	_fov_punch = maxf(_fov_punch - delta * 6.0, 0.0)
 	cam.fov = lerpf(cam.fov, 58.0 + _fov_punch, 8.0 * delta)
 	if _cinematic != "":
@@ -518,8 +521,23 @@ func _update_camera(delta: float) -> void:
 
 
 func _update_cinematic_camera(delta: float) -> void:
-	# Cinematic orbit around the finishing blow / the fallen fighter.
 	_cinematic_t += delta
+	if _cinematic == "intro":
+		# Opening sweep: camera dives from a hero angle into the fight frame.
+		var k := clampf(_cinematic_t / 1.8, 0.0, 1.0)
+		var e := 1.0 - pow(1.0 - k, 3.0)
+		var mid: Vector3 = (player.global_position + enemy.global_position) * 0.5
+		var start := mid + Vector3(9.5, 8.0, 9.5)
+		var end_pos := mid + Vector3(0.0, 3.4, 9.2)
+		cam_pivot.global_position = start.lerp(end_pos, e)
+		cam_pivot.look_at_from_position(cam_pivot.global_position,
+			mid + Vector3.UP * 1.1, Vector3.UP)
+		cam.position = Vector3(0, 0.6, 5.4).lerp(Vector3(0, 0.4, 9.0), e)
+		cam.fov = lerpf(50.0, 58.0, e)
+		if k >= 1.0:
+			_cinematic = ""
+		return
+	# Cinematic orbit around the finishing blow / the fallen fighter.
 	var ang := _cinematic_t * 0.85
 	var center := _cinematic_center
 	var radius := 4.6
@@ -695,7 +713,11 @@ func _apply_quality(q: String) -> void:
 		var env := arena.environment
 		env.glow_enabled = cfg["glow"]
 		env.ssao_enabled = cfg.get("ssao", false)
-		env.volumetric_fog_enabled = cfg.get("volumetric", false)
+		# Volumetric fog needs a RenderingDevice (not GL compatibility).
+		env.volumetric_fog_enabled = (
+			cfg.get("volumetric", false)
+			and RenderingServer.get_rendering_device() != null
+		)
 
 
 func _process(delta: float) -> void:

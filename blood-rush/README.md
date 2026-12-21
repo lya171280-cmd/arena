@@ -70,9 +70,10 @@
 
 1. من صفحة Releases (Drafts) حمّل `blood-rush.apk`.
 2. فعّل "التثبيت من مصادر غير معروفة" لمتصفح الملفات.
-3. شغّل APK وثبّته — يتطلب Android 8+ بدعم Vulkan (محرك Mobile).
-   للأجهزة الأقدم يمكن تبديل `rendering_method` إلى `gl_compatibility` في
-   `project.godot` وإعادة البناء.
+3. شغّل APK وثبّته — يتطلب Android 8+ (محرك **GL Compatibility** — يعمل على
+   أبعد شريحة من الأجهزة بما فيها غير الداعمة لـ Vulkan). للحصول على أعلى
+   جودة (SSAO/ضباب حجمي/توهج HDR) يمكن تبديل `rendering_method` إلى
+   `mobile` في `project.godot` على أجهزة تدعم Vulkan ثم إعادة البناء.
 
 ### البناء محلياً (اختياري)
 

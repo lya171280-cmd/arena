@@ -116,16 +116,17 @@ jobs:
         run: |
           set -euo pipefail
           cd blood-rush
+          mkdir -p build
           ../godot-bin/godot --headless --path . \
-            --export-debug "Android APK" ../blood-rush.apk
-          ls -lh ../blood-rush.apk
+            --export-debug "Android APK" build/blood-rush.apk
+          ls -lh build
 
       - name: Upload APK artifact (private repo only)
         if: steps.visibility.outputs.visibility == 'private'
         uses: actions/upload-artifact@v4
         with:
           name: blood-rush-apk
-          path: blood-rush.apk
+          path: blood-rush/build/blood-rush.apk
 
       - name: Publish draft release (owner-only access)
         env:
@@ -133,9 +134,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view blood-rush-apk-latest >/dev/null 2>&1; then
-            gh release upload blood-rush-apk-latest blood-rush.apk --clobber
+            gh release upload blood-rush-apk-latest blood-rush/build/*.apk --clobber
           else
-            gh release create blood-rush-apk-latest blood-rush.apk \
+            gh release create blood-rush-apk-latest blood-rush/build/*.apk \
               --title "BLOOD RUSH APK (latest)" \
               --notes "Automated build of BLOOD RUSH Android APK." --draft
           fi

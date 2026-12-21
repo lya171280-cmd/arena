@@ -137,7 +137,8 @@ func _update_player(delta: float) -> void:
 
 	if dir3.length() > 0.05 and player_visual != null:
 		var target_yaw: float = atan2(dir3.x, dir3.z)
-		player_visual.rotation.y = lerp_angle(player_visual.rotation.y, target_yaw, clampf(10.0 * delta, 0.0, 1.0))
+		var turn: float = clampf(10.0 * delta, 0.0, 1.0)
+		player_visual.rotation.y = lerp_angle(player_visual.rotation.y, target_yaw, turn)
 
 	# Player flash while invulnerable.
 	if player_visual != null:
@@ -246,7 +247,9 @@ func _reset_round() -> void:
 
 
 func _random_pos(y: float) -> Vector3:
-	return Vector3(randf_range(-ARENA_HALF + 1.5, ARENA_HALF - 1.5), y, randf_range(-ARENA_HALF + 1.5, ARENA_HALF - 1.5))
+	var x: float = randf_range(-ARENA_HALF + 1.5, ARENA_HALF - 1.5)
+	var z: float = randf_range(-ARENA_HALF + 1.5, ARENA_HALF - 1.5)
+	return Vector3(x, y, z)
 
 
 func _screen_size() -> Vector2:
@@ -447,7 +450,8 @@ func _build_ui() -> void:
 
 	# Bottom hint.
 	hint_label = Label.new()
-	hint_label.text = "Move: WASD / arrows / touch left side   -   Gold orbs: +10   -   Viking axe: +50   -   Red hunters: -15"
+	hint_label.text = "Move: WASD / arrows / touch left side" \
+		+ "   -   Gold orbs: +10   -   Viking axe: +50   -   Red hunters: -15"
 	hint_label.add_theme_font_size_override("font_size", 14)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(hint_label)

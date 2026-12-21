@@ -1,17 +1,16 @@
 # FAB Vault Godot Starter
 
-A small Godot 4.8 starter that uses real assets from your GitHub vault
+A Godot 4.8 **playable mini-game** built with real assets from your GitHub vault
 [`FAB_ASSETS_VAULT`](https://github.com/lya171280-cmd/FAB_ASSETS_VAULT) instead of
 AI-generated placeholders.
 
-It opens a 3D showcase scene with:
+**FAB Vault Arena** — a 60-second collect-and-survive game:
 
-- Warrior FBX character
-- Rogue FBX character
-- Viking axe GLB prop
-- Orbit camera with mouse/touch drag and zoom
-- Buttons to switch models
-- Android APK export preset
+- Play as the **Warrior** (FBX) with a chase camera
+- Move with WASD/arrows on desktop or a virtual touch joystick on mobile
+- Collect **gold orbs** (+10) and the rotating **Viking Axe** (GLB, +50)
+- Avoid the **red hunters** (-15) that bounce around the arena
+- Beat the clock and your best score
 
 ## Quick start
 

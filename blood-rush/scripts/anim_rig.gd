@@ -75,6 +75,7 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 		inner.scale = inner.scale * factor
 	if tint != Color.WHITE:
 		_apply_tint(model_root, tint)
+	BRMaterials.enrich(model_root, tint)  # untextured meshes get themed materials
 	_apply_overlay(tint)
 	# Gun-flip IK bones on UE rigs can fight posed animation; keep defaults.
 	if skeleton != null:
@@ -210,6 +211,7 @@ func attach_weapon(weapon_path: String, target_length := 1.1) -> void:
 	if max_dim > 0.001:
 		current_weapon.scale = current_weapon.scale * (target_length / max_dim)
 	current_weapon.rotation_degrees = Vector3(-80, 0, 90)
+	BRMaterials.enrich(current_weapon)
 	_polish_weapon()
 
 

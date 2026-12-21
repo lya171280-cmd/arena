@@ -27,6 +27,19 @@
 | `assets/arena/statue.glb` | Broken Roman Statue (Free) | Standard FAB License |
 | `assets/arena/crates.glb` | Stylized Low Poly Crate Barrel Pallet (Free) | Standard FAB License |
 | `assets/arena/graves.glb` | Stylized Gravestones (Free) | Standard FAB License |
+| `assets/arena/props/skull.glb` + `bone/jaw/legbone.glb` | Animal Skull/Bone/Jaw/Leg Bone (Free, PBR 1K) | Standard FAB License |
+| `assets/arena/props/forest_rock.glb` | Forest Rock Shelf (Free, PBR 1K) | Standard FAB License |
+| `assets/arena/props/broken_wood.glb` | Broken Wooden Piece (Free, PBR 1K) | Standard FAB License |
+| `assets/arena/props/fence.glb` | Camping Fence Spline | CC BY 4.0 |
+| `assets/arena/props/treasure_chest.glb` | Free 4 Rigged Animated Props (Treasure Chest) | Standard FAB License |
+| `assets/arena/props/Rock_4.fbx` | Lowpoly Realistic Rock FREE | Standard FAB License |
+| `assets/arena/props/nature/*.glb` | Cartoon Nature Pack Lite (8 models) | Standard FAB License |
+| `assets/arena/props/lava/*.glb` | Free Low Poly Lava Plants | Standard FAB License |
+| `assets/fighters/aki/Aki.fbx` + `Aki.fbm/` | Gameready Anime Female Student Aki (textured) | Standard FAB License |
+| `assets/weapons/viking_axe.glb` | Viking Battle Axe (Free) | Standard FAB License |
+
+ملاحظة: الملفات النصية (fence) برخصة **CC BY 4.0** (إسناد) — مذكورة هنا
+إسناداً للمؤلف الأصلي (Sgobbo). البقية Standard FAB License.
 
 ## الصوت
 - `audio/*.wav` — مركّبة برمجياً بواسطة `tools/synth_sfx.py` (برمجة خاصة

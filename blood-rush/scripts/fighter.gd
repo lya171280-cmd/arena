@@ -93,7 +93,7 @@ func setup(cfg: Dictionary, player: bool) -> void:
 func _weapon_model(w: String) -> String:
 	match w:
 		"axe":
-			return "res://assets/weapons/axe.glb"
+			return "res://assets/weapons/viking_axe.glb"
 		"knife":
 			return "res://assets/weapons/knife.glb"
 		"longsword":

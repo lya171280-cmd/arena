@@ -51,6 +51,14 @@ const FIGHTERS := {
 		"rim": Color(0.45, 1.0, 0.75),
 		"blurb": "حركات قتالية أصلية — عظام لا ترحم",
 	},
+	"aki": {
+		"name": "AKI THE STUDENT",
+		"model": "res://assets/fighters/aki/Aki.fbx",
+		"health": 95.0, "power": 1.0, "speed": 1.2, "reach": 1.0,
+		"style": "counter", "weapon": "",
+		"rim": Color(1.0, 0.55, 0.75),
+		"blurb": "مقاتلة مُكسوّة بخاماتها الكاملة",
+	},
 }
 
 const ENEMIES := {
@@ -81,7 +89,7 @@ const ENEMIES := {
 	},
 }
 
-# Arena themes: lighting/fog/sky + prop layout.
+# Arena themes: lighting/fog/sky + hero props + scatter mix.
 const ARENAS := {
 	"temple": {
 		"name": "ANCIENT TEMPLE",
@@ -89,7 +97,8 @@ const ARENAS := {
 		"sky_top": Color(0.35, 0.3, 0.5), "sky_horizon": Color(0.75, 0.55, 0.35),
 		"fog": Color(0.35, 0.28, 0.25), "fog_density": 0.012,
 		"light": Color(1.0, 0.9, 0.75), "light_energy": 1.25,
-		"props": ["temple", "statue", "crates", "graves"],
+		"props": ["graves", "broken_wood", "jaw", "grass", "flowers", "rock_small"],
+		"scatter": ["grass", "rock_small", "bush", "flowers", "rock_medium"],
 	},
 	"battlefield": {
 		"name": "RUINED BATTLEFIELD",
@@ -97,7 +106,8 @@ const ARENAS := {
 		"sky_top": Color(0.2, 0.16, 0.18), "sky_horizon": Color(0.6, 0.32, 0.2),
 		"fog": Color(0.28, 0.2, 0.16), "fog_density": 0.02,
 		"light": Color(1.0, 0.75, 0.55), "light_energy": 1.05,
-		"props": ["statue", "crates", "graves", "crates"],
+		"props": ["broken_wood", "legbone", "jaw", "bone", "rock_medium", "mushroom"],
+		"scatter": ["rock_small", "broken_wood", "bone", "mushroom", "rock_medium"],
 	},
 	"underground": {
 		"name": "DARK UNDERGROUND",
@@ -105,7 +115,8 @@ const ARENAS := {
 		"sky_top": Color(0.02, 0.02, 0.05), "sky_horizon": Color(0.08, 0.08, 0.14),
 		"fog": Color(0.05, 0.05, 0.1), "fog_density": 0.05,
 		"light": Color(0.6, 0.7, 1.0), "light_energy": 0.7,
-		"props": ["graves", "crates", "crates", "statue"],
+		"props": ["graves", "skull", "bone", "mushroom", "rock_small", "jaw"],
+		"scatter": ["rock_small", "mushroom", "bone", "rock_medium", "graves"],
 	},
 	"facility": {
 		"name": "FUTURE ARENA",
@@ -113,15 +124,19 @@ const ARENAS := {
 		"sky_top": Color(0.05, 0.1, 0.2), "sky_horizon": Color(0.1, 0.45, 0.6),
 		"fog": Color(0.08, 0.16, 0.22), "fog_density": 0.015,
 		"light": Color(0.7, 0.9, 1.0), "light_energy": 1.2,
-		"props": ["crates", "crates", "temple", "statue"],
+		"props": ["treasure", "crates", "rock_medium", "broken_wood", "rock_small"],
+		"scatter": ["rock_small", "rock_medium", "grass", "crates"],
 	},
 	"boss_arena": {
-		"name": "HELL THrone",
+		"name": "HELL THRONE",
 		"ground": Color(0.2, 0.07, 0.06),
 		"sky_top": Color(0.12, 0.02, 0.02), "sky_horizon": Color(0.75, 0.2, 0.05),
 		"fog": Color(0.25, 0.05, 0.03), "fog_density": 0.035,
 		"light": Color(1.0, 0.5, 0.3), "light_energy": 1.35,
-		"props": ["statue", "graves", "crates", "temple"],
+		"props": ["lava_cliff_a", "lava_cliff_b", "skull", "lava_plant_a",
+			"lava_plant_b", "legbone"],
+		"scatter": ["lava_plant_a", "lava_plant_b", "lava_puddle", "rock_small",
+			"bone"],
 	},
 }
 

@@ -65,7 +65,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: godot-bin
-          key: godot-${{ env.GODOT_VERSION }}-export-templates-v1
+          key: godot-${{ env.GODOT_VERSION }}-export-templates-v2
 
       - name: Download Godot editor and export templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
@@ -76,12 +76,22 @@ jobs:
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           curl -fLo godot-bin/templates.tpz \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
-          unzip -q godot-bin/godot.zip -d godot-bin
-          mv godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 godot-bin/godot
-          chmod +x godot-bin/godot
-          mkdir -p ~/.local/share/godot/export_templates/${GODOT_VERSION}
+
+      - name: Install Godot editor and export templates
+        run: |
+          set -euo pipefail
+          if [ ! -x godot-bin/godot ]; then
+            unzip -q -o godot-bin/godot.zip -d godot-bin
+            mv godot-bin/Godot_v${GODOT_VERSION}_linux.x86_64 godot-bin/godot
+            chmod +x godot-bin/godot
+          fi
+          # Godot expects the templates dir named with dots: 4.8.stable
+          TDIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION/-/.}"
+          mkdir -p "$TDIR"
+          rm -rf godot-bin/templates
           unzip -q godot-bin/templates.tpz -d godot-bin/templates
-          cp -r godot-bin/templates/templates/* ~/.local/share/godot/export_templates/${GODOT_VERSION}/
+          cp -r godot-bin/templates/templates/* "$TDIR/"
+          ls "$TDIR" | head -5
 
       - name: Lint GDScript (gdlint)
         run: |
@@ -117,8 +127,17 @@ jobs:
           set -euo pipefail
           cd blood-rush
           mkdir -p build
+          set +e
           ../godot-bin/godot --headless --path . \
-            --export-debug "Android APK" build/blood-rush.apk
+            --export-debug "Android APK" build/blood-rush.apk 2>&1 | tee /tmp/export.log
+          code=${PIPESTATUS[0]}
+          set -e
+          tail -40 /tmp/export.log
+          if [ "$code" -ne 0 ]; then
+            err=$(tail -3 /tmp/export.log | tr '\n' ' ' | cut -c1-400)
+            echo "::error::Godot export failed: ${err}"
+            exit "$code"
+          fi
           ls -lh build
 
       - name: Upload APK artifact (private repo only)

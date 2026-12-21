@@ -91,6 +91,46 @@ func impact(pos: Vector3, kind: String, count_scale := 1.0) -> void:
 	_world.add_child(p)
 	p.global_position = pos + Vector3(0, 1.1, 0)
 	_world.get_tree().create_timer(1.4).timeout.connect(p.queue_free)
+	var light_col := Color(1.0, 0.82, 0.6)
+	if kind == "blood":
+		light_col = Color(1.0, 0.35, 0.3)
+	elif kind == "special":
+		light_col = Color(1.0, 0.55, 0.15)
+	elif kind == "clash":
+		light_col = Color(1.0, 0.95, 0.75)
+	flash_light(pos + Vector3(0, 1.2, 0), light_col,
+		3.2 if kind in ["heavy", "special"] else 1.8, 0.22)
+
+
+func flash_light(pos: Vector3, color: Color, energy: float, dur: float) -> void:
+	var l := OmniLight3D.new()
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = 6.0
+	_world.add_child(l)
+	l.global_position = pos
+	var tw := l.create_tween()
+	tw.tween_property(l, "light_energy", 0.0, dur)
+	tw.tween_callback(l.queue_free)
+
+
+func ground_decal(pos: Vector3, size: float, color: Color, dur := 4.0) -> void:
+	var mi := MeshInstance3D.new()
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(size, size)
+	mi.mesh = quad
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = color
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = mat
+	_world.add_child(mi)
+	mi.global_position = pos + Vector3(0, 0.035, 0)
+	var tw := mi.create_tween()
+	tw.tween_interval(dur * 0.65)
+	tw.tween_property(mat, "albedo_color:a", 0.0, dur * 0.35)
+	tw.tween_callback(mi.queue_free)
 
 
 func ring_wave(pos: Vector3, color: Color) -> void:

@@ -36,6 +36,7 @@ var anim_player: AnimationPlayer
 var has_clips := false
 var weapon_mount: BoneAttachment3D
 var current_weapon: Node3D
+var overlay_mat: ShaderMaterial
 var _proc := {"name": "idle", "t": 0.0, "dur": 0.0}
 var _sway := 0.0
 
@@ -62,6 +63,7 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 				anim_player.speed_scale = 1.0
 	if tint != Color.WHITE:
 		_apply_tint(model_root, tint)
+	_apply_overlay(tint)
 	# Gun-flip IK bones on UE rigs can fight posed animation; keep defaults.
 	if skeleton != null:
 		weapon_mount = BoneAttachment3D.new()
@@ -70,6 +72,69 @@ func build(model_path: String, tint := Color.WHITE, model_scale := 1.0) -> void:
 		if bone != "":
 			weapon_mount.bone_name = bone
 			skeleton.add_child(weapon_mount)
+
+
+func _apply_overlay(tint: Color) -> void:
+	# Additive rim + hit-flash layer over every mesh (originals untouched).
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_add, unshaded;
+
+uniform vec4 rim_color : source_color = vec4(1.0, 0.92, 0.78, 1.0);
+uniform float rim_power : hint_range(0.5, 6.0) = 2.4;
+uniform float rim_strength : hint_range(0.0, 3.0) = 0.55;
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+
+void fragment() {
+	float rim = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0),
+		rim_power);
+	ALBEDO = rim_color.rgb * rim * rim_strength + vec3(flash * 1.7);
+}
+"""
+	overlay_mat = ShaderMaterial.new()
+	overlay_mat.shader = sh
+	var warm := Color(1.0, 0.86, 0.66)
+	var col := warm.lerp(tint.lightened(0.35), 0.45)
+	overlay_mat.set_shader_parameter("rim_color", col)
+	if model_root != null:
+		_walk_meshes(model_root, func(mi: MeshInstance3D) -> void:
+			mi.material_overlay = overlay_mat
+		)
+
+
+func set_flash(v: float) -> void:
+	if overlay_mat == null:
+		return
+	overlay_mat.set_shader_parameter("flash", clampf(v, 0.0, 1.0))
+
+
+func set_rim(color: Color, strength: float) -> void:
+	if overlay_mat == null:
+		return
+	overlay_mat.set_shader_parameter("rim_color", color)
+	overlay_mat.set_shader_parameter("rim_strength", strength)
+
+
+func _walk_meshes(n: Node, fn: Callable) -> void:
+	if n is MeshInstance3D:
+		fn.call(n as MeshInstance3D)
+	for c in n.get_children():
+		_walk_meshes(c, fn)
+
+
+func _polish_weapon() -> void:
+	if current_weapon == null:
+		return
+	_walk_meshes(current_weapon, func(mi: MeshInstance3D) -> void:
+		for s in mi.get_surface_override_material_count():
+			var mat := mi.get_active_material(s)
+			if mat is BaseMaterial3D:
+				var dup := mat.duplicate() as BaseMaterial3D
+				dup.metallic = 0.95
+				dup.roughness = 0.28
+				mi.set_surface_override_material(s, dup)
+	)
 
 
 func find_bone(candidates: Array) -> String:
@@ -109,6 +174,7 @@ func attach_weapon(weapon_path: String, weapon_scale := 1.0) -> void:
 	weapon_mount.add_child(current_weapon)
 	current_weapon.scale = Vector3.ONE * weapon_scale
 	current_weapon.rotation_degrees = Vector3(-80, 0, 90)
+	_polish_weapon()
 
 
 # Play a semantic action. Uses real clips when available, else procedural.

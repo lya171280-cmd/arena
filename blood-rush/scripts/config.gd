@@ -15,6 +15,7 @@ const FIGHTERS := {
 		"model": "res://assets/fighters/warrior.fbx",
 		"health": 110.0, "power": 1.15, "speed": 0.85, "reach": 1.05,
 		"style": "balanced", "weapon": "longsword",
+		"rim": Color(1.0, 0.85, 0.6),
 		"blurb": "قوة صارمة وسيف طويل",
 	},
 	"rogue": {
@@ -22,6 +23,7 @@ const FIGHTERS := {
 		"model": "res://assets/fighters/rogue.fbx",
 		"health": 90.0, "power": 0.95, "speed": 1.25, "reach": 1.0,
 		"style": "rushdown", "weapon": "knife",
+		"rim": Color(0.55, 0.75, 1.0),
 		"blurb": "سرعة قاتلة وخداع",
 	},
 	"survival": {
@@ -29,6 +31,7 @@ const FIGHTERS := {
 		"model": "res://assets/fighters/survival.fbx",
 		"health": 125.0, "power": 1.2, "speed": 0.75, "reach": 1.1,
 		"style": "grappler", "weapon": "axe",
+		"rim": Color(1.0, 0.62, 0.35),
 		"blurb": "تحمّل هائل وضربات ساحقة",
 	},
 	"assassin": {
@@ -36,6 +39,7 @@ const FIGHTERS := {
 		"model": "res://assets/fighters/assassin.fbx",
 		"health": 85.0, "power": 1.05, "speed": 1.3, "reach": 1.0,
 		"style": "counter", "weapon": "knife",
+		"rim": Color(0.75, 0.5, 1.0),
 		"blurb": "مراوغة وضربات مضادة",
 	},
 	"skeleton": {
@@ -44,6 +48,7 @@ const FIGHTERS := {
 		"health": 100.0, "power": 1.1, "speed": 1.0, "reach": 1.0,
 		"style": "balanced", "weapon": "",
 		"animated": true,
+		"rim": Color(0.45, 1.0, 0.75),
 		"blurb": "حركات قتالية أصلية — عظام لا ترحم",
 	},
 }
@@ -121,12 +126,18 @@ const ARENAS := {
 }
 
 const QUALITY := {
-	"high": {"shadows": true, "shadow_size": 2048, "msaa": 2, "particles": 1.0, "glow": true,
-		"render_scale": 1.0},
-	"medium": {"shadows": true, "shadow_size": 1024, "msaa": 1, "particles": 0.7, "glow": true,
-		"render_scale": 0.85},
-	"low": {"shadows": false, "shadow_size": 512, "msaa": 0, "particles": 0.4, "glow": false,
-		"render_scale": 0.7},
+	"ultra": {"shadows": true, "shadow_size": 4096, "msaa": 3, "particles": 1.25,
+		"glow": true, "render_scale": 1.0, "ssao": true, "volumetric": true,
+		"grain": 0.035, "vignette": 0.38},
+	"high": {"shadows": true, "shadow_size": 2048, "msaa": 2, "particles": 1.0,
+		"glow": true, "render_scale": 1.0, "ssao": true, "volumetric": false,
+		"grain": 0.045, "vignette": 0.42},
+	"medium": {"shadows": true, "shadow_size": 1024, "msaa": 1, "particles": 0.7,
+		"glow": true, "render_scale": 0.85, "ssao": false, "volumetric": false,
+		"grain": 0.03, "vignette": 0.34},
+	"low": {"shadows": false, "shadow_size": 512, "msaa": 0, "particles": 0.4,
+		"glow": false, "render_scale": 0.7, "ssao": false, "volumetric": false,
+		"grain": 0.0, "vignette": 0.22},
 }
 
 const MODES := {

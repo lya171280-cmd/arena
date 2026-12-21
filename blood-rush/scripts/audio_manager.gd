@@ -31,6 +31,18 @@ var _music: AudioStreamPlayer
 
 
 func _ready() -> void:
+	# Combat bus with room reverb for spatial depth.
+	if AudioServer.get_bus_index("Combat") == -1:
+		AudioServer.add_bus()
+		var idx := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, "Combat")
+		AudioServer.set_bus_send(idx, "Master")
+		var rev := AudioEffectReverb.new()
+		rev.room_size = 0.7
+		rev.dry = 0.88
+		rev.wet = 0.28
+		rev.damping = 0.42
+		AudioServer.add_bus_effect(idx, rev)
 	for key in SFX:
 		var res: Resource = load(SFX[key])
 		if res is AudioStream:
@@ -44,6 +56,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer3D.new()
 		p.max_distance = 60.0
 		p.unit_size = 8.0
+		p.bus = "Combat"
 		add_child(p)
 		_pool.append(p)
 	_music = AudioStreamPlayer.new()
@@ -76,3 +89,18 @@ func play_voice(line: String) -> void:
 	add_child(vp)
 	vp.finished.connect(vp.queue_free)
 	vp.play()
+
+
+func set_low_pass(enabled: bool) -> void:
+	# Muffle the world when near death (heartbeat tension effect).
+	var idx := AudioServer.get_bus_index("Combat")
+	if idx == -1:
+		return
+	for i in AudioServer.get_bus_effect_count(idx):
+		if AudioServer.get_bus_effect(idx, i) is AudioEffectLowPassFilter:
+			var fx := AudioServer.get_bus_effect(idx, i) as AudioEffectLowPassFilter
+			fx.cutoff_hz = 900.0 if enabled else 20000.0
+			return
+	var lpf := AudioEffectLowPassFilter.new()
+	lpf.cutoff_hz = 20000.0
+	AudioServer.add_bus_effect(idx, lpf)
